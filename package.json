@@ -9,7 +9,8 @@
   "scripts": {
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm test --workspaces --if-present",
-    "datos:sinteticos": "npx tsx datos/sinteticos/generar.ts"
+    "datos:sinteticos": "npx tsx datos/sinteticos/generar.ts",
+    "build:vercel": "node apps/backend/scripts/construir-vercel.mjs"
   },
   "engines": {
     "node": ">=22"

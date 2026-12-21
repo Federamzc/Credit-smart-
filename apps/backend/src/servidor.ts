@@ -7,7 +7,7 @@ import { ProveedorKycSimulado } from "./modulos/kyc/proveedor.ts";
 const entorno = cargarEntorno();
 const app = construirApp({
   entorno,
-  db: crearDb(entorno.DATABASE_URL),
+  db: crearDb(entorno.DATABASE_URL, entorno.DB_POOL_MAX),
   banco: crearBancoSocio(entorno),
   kyc: new ProveedorKycSimulado(),
 });

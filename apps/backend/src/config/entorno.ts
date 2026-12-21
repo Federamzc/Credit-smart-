@@ -7,6 +7,8 @@ const esquema = z.object({
   NODE_ENV: z.enum(["development", "test", "staging", "production"]).default("development"),
   PUERTO: z.coerce.number().int().default(3000),
   DATABASE_URL: z.string().url(),
+  // En serverless (Vercel) conviene un pool pequeño por instancia y una URL con pooler.
+  DB_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
   SCORING_MODO: z.enum(["sombra", "activo"]).default("sombra"),
   BANCO_SOCIO_MODO: z.enum(["simulado", "real"]).default("simulado"),
   KYC_PROVEEDOR: z.enum(["simulado"]).default("simulado"),
