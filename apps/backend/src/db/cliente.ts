@@ -2,8 +2,8 @@ import pg from "pg";
 
 export type Db = pg.Pool;
 
-export function crearDb(url: string): Db {
-  return new pg.Pool({ connectionString: url, max: 10 });
+export function crearDb(url: string, max = 10): Db {
+  return new pg.Pool({ connectionString: url, max });
 }
 
 /** Ejecuta `fn` dentro de una transacción. */

@@ -84,3 +84,33 @@ Cada tarea va en su propia rama y PR. Nada se despliega sin aprobación de FEDE.
 2. Pruebas E2E de la API (registro → solicitud → desembolso → cobro) y de la app (Detox o Maestro).
 3. Pruebas de consentimiento: sin consentimiento no se guarda dispositivo ni ubicación; coordenadas no redondeadas se rechazan.
 4. Revisar en cada PR la lista de verificación de `CLAUDE.md` (sin datos reales, sin secretos).
+
+## Despliegue en Vercel (backend + panel)
+
+> **Regla 1 de `CLAUDE.md`:** conectar o promover un despliegue a producción requiere la
+> aprobación explícita de FEDE. La app móvil no se despliega en Vercel (se distribuye con Expo/EAS).
+
+El monolito corre como **una sola función de Vercel**: `npm run build:vercel` empaqueta
+`apps/backend/src/vercel.ts` con esbuild en `.vercel/output` (Build Output API v3) y todas las
+rutas (`/salud`, `/v1/*`, `/panel`) llegan a esa función. `vercel.json` ya define la
+instalación y el build.
+
+Pasos (los hace una persona con acceso a Vercel):
+
+1. **Base de datos:** crear un PostgreSQL gestionado (p. ej. Neon o Supabase desde el
+   Marketplace de Vercel). Usar la URL **con pooler** y `sslmode=require`.
+2. **Migraciones:** desde una máquina local, `DATABASE_URL=<url> npm run migrar -w @credito/backend`.
+3. **Proyecto en Vercel:** *Add New → Project → Import* `Federamzc/Credit-smart-`, con
+   **Root Directory = raíz del repo** (no `apps/backend`). Vercel toma `vercel.json`.
+4. **Variables de entorno** (Settings → Environment Variables, nunca en el código):
+   `DATABASE_URL`, `PANEL_TOKEN` (≥16 caracteres, p. ej. `openssl rand -hex 32`),
+   `DB_POOL_MAX=2`, `SCORING_MODO=sombra`, `BANCO_SOCIO_MODO=simulado`, `KYC_PROVEEDOR=simulado`.
+5. Desplegar y probar `https://<proyecto>.vercel.app/salud` y `/panel` (usuario cualquiera, clave `PANEL_TOKEN`).
+
+Limitaciones actuales del despliegue:
+
+- Vercel ejecuta con `NODE_ENV=production`, así que las barreras de producción quedan activas:
+  los endpoints de clientes (`/v1/...`) responden **503** hasta que exista la autenticación
+  con OTP, y el scoring no puede pasar a modo activo. Funcionan `/salud` y el panel.
+- Banco socio y KYC siguen **simulados**; solo datos sintéticos.
+- Cada PR genera un *Preview Deployment*; `main` genera el de producción.

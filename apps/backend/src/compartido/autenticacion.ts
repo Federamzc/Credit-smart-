@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Entorno } from "../config/entorno.ts";
+import { ErrorNegocio } from "./errores.ts";
 
 /**
  * PROVISIONAL (solo desarrollo): el cliente se identifica con el encabezado `x-cliente-id`.
@@ -9,7 +10,11 @@ import type { Entorno } from "../config/entorno.ts";
  */
 export function idClienteDesdeSolicitud(req: FastifyRequest, entorno: Entorno): string {
   if (entorno.NODE_ENV !== "development" && entorno.NODE_ENV !== "test") {
-    throw new Error("Autenticación de clientes no implementada para este entorno.");
+    throw new ErrorNegocio(
+      "autenticacion_no_disponible",
+      "El acceso de clientes aún no está habilitado en este entorno (falta la autenticación con OTP).",
+      503,
+    );
   }
   const id = req.headers["x-cliente-id"];
   if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id)) {
