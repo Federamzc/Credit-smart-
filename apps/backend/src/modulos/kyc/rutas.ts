@@ -6,7 +6,7 @@ import type { Contexto } from "../../contexto.ts";
 
 export function rutasKyc(app: FastifyInstance, ctx: Contexto) {
   app.post("/v1/kyc", async (req, reply) => {
-    const clienteId = idClienteDesdeSolicitud(req, ctx.entorno);
+    const clienteId = await idClienteDesdeSolicitud(req, ctx);
     const r = await ctx.db.query(
       `SELECT tipo_identificacion, identificacion, nombre, apellidos, to_char(fecha_nacimiento, 'YYYY-MM-DD') AS fecha
        FROM clientes WHERE id = $1`,

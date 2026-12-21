@@ -35,6 +35,9 @@ documentación y los mensajes al cliente van **en español**.
 - **Auditoría.** Toda decisión de crédito, cambio de estado y acción del panel interno
   escribe en `eventos_auditoria`.
 - **Idempotencia.** Desembolsos y cobros llevan `clave_idempotencia` única.
+- **Autenticación con OTP.** Códigos y tokens se guardan solo como HMAC, nunca en claro ni en
+  logs. Con SMS simulado fuera de desarrollo solo entran teléfonos de prueba (8000-XXXX).
+  Activar un proveedor de SMS real requiere aprobación de FEDE.
 
 ## Comandos
 

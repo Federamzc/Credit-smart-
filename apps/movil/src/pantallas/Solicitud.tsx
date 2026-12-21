@@ -5,14 +5,13 @@ import { Boton, Campo, Parrafo, Titulo } from "./comunes";
 
 const PLAZOS = [15, 30, 60, 90];
 
-export function PantallaSolicitud({ clienteId, alEnviar }: { clienteId: string; alEnviar: (id: string, estado: string) => void }) {
+export function PantallaSolicitud({ alEnviar }: { alEnviar: (id: string, estado: string) => void }) {
   const [monto, setMonto] = useState("50000");
   const [plazo, setPlazo] = useState(30);
 
   async function enviar() {
     try {
       const r = await llamarApi<{ solicitudId: string; estado: string }>("/v1/solicitudes", {
-        clienteId,
         cuerpo: { montoColones: Number(monto), plazoDias: plazo, proposito: "capital_trabajo" },
       });
       alEnviar(r.solicitudId, r.estado);

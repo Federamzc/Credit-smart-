@@ -21,6 +21,8 @@ App móvil (Expo/React Native) ──HTTPS──▶  Monolito (Fastify)
 
 ## Flujo del producto mínimo
 
+0. **Inicio de sesión**: el cliente pide un código por SMS y lo verifica; recibe un token de
+   sesión. Si el teléfono no tiene cuenta, la sesión es de pre-registro y solo permite registrarse.
 1. **Registro**: datos básicos + consentimientos (términos y privacidad obligatorios;
    tipo de teléfono y ubicación aproximada opcionales). Todo consentimiento se guarda con
    versión del texto, fecha y canal; revocar crea una fila nueva.
@@ -40,5 +42,5 @@ App móvil (Expo/React Native) ──HTTPS──▶  Monolito (Fastify)
 
 - `BANCO_SOCIO_MODO=real` hace fallar el arranque.
 - `SCORING_MODO=activo` con `NODE_ENV=production` hace fallar el arranque (requiere aprobación de FEDE).
-- La identificación de clientes por `x-cliente-id` solo funciona en `development`/`test`.
+- Con SMS simulado fuera de desarrollo solo inician sesión teléfonos de prueba (8000-XXXX).
 - Los logs ocultan cuerpos de solicitud y encabezados de identidad.
