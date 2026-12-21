@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Credit Smart",
+    "slug": "credit-smart",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "locales": { "es": "./locales/es.json" },
+    "ios": {
+      "bundleIdentifier": "cr.creditsmart.app.dev",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Usamos tu ubicación aproximada (no exacta) solo si lo autorizas, para evaluar tu solicitud de crédito."
+      }
+    },
+    "android": {
+      "package": "cr.creditsmart.app.dev",
+      "permissions": ["ACCESS_COARSE_LOCATION"],
+      "blockedPermissions": ["ACCESS_FINE_LOCATION", "ACCESS_BACKGROUND_LOCATION", "READ_CONTACTS", "READ_SMS", "READ_CALL_LOG"]
+    },
+    "extra": {
+      "apiUrl": "http://localhost:3000"
+    }
+  }
+}
