@@ -48,7 +48,7 @@ async function construirContexto(ctx: Contexto, clienteId: string, monto: bigint
 
 export function rutasSolicitudes(app: FastifyInstance, ctx: Contexto) {
   app.post("/v1/solicitudes", async (req, reply) => {
-    const clienteId = idClienteDesdeSolicitud(req, ctx.entorno);
+    const clienteId = await idClienteDesdeSolicitud(req, ctx);
     const d = esquemaSolicitud.parse(req.body);
     const monto = colonesACentimos(d.montoColones);
 
@@ -98,7 +98,7 @@ export function rutasSolicitudes(app: FastifyInstance, ctx: Contexto) {
   });
 
   app.get<{ Params: { id: string } }>("/v1/solicitudes/:id", async (req) => {
-    const clienteId = idClienteDesdeSolicitud(req, ctx.entorno);
+    const clienteId = await idClienteDesdeSolicitud(req, ctx);
     const r = await ctx.db.query(
       "SELECT id, estado, monto_solicitado_centimos::text AS monto, plazo_dias, creado_en FROM solicitudes_credito WHERE id = $1 AND cliente_id = $2",
       [req.params.id, clienteId],

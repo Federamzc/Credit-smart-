@@ -2,6 +2,7 @@ import Fastify from "fastify";
 import { ZodError } from "zod";
 import { ErrorNegocio } from "./compartido/errores.ts";
 import type { Contexto } from "./contexto.ts";
+import { rutasAutenticacion } from "./modulos/autenticacion/rutas.ts";
 import { rutasCuentasYMandatos } from "./modulos/cobros/rutas.ts";
 import { rutasKyc } from "./modulos/kyc/rutas.ts";
 import { rutasPanel } from "./modulos/panel/rutas.ts";
@@ -13,7 +14,7 @@ export function construirApp(ctx: Contexto) {
     logger: {
       level: ctx.entorno.NODE_ENV === "test" ? "silent" : "info",
       // Nunca registrar datos personales en logs.
-      redact: ["req.headers.authorization", "req.headers['x-cliente-id']", "req.body"],
+      redact: ["req.headers.authorization", "req.body"],
     },
   });
 
@@ -31,6 +32,7 @@ export function construirApp(ctx: Contexto) {
 
   app.get("/salud", async () => ({ ok: true, scoring: ctx.entorno.SCORING_MODO, banco: ctx.entorno.BANCO_SOCIO_MODO }));
 
+  rutasAutenticacion(app, ctx);
   rutasRegistro(app, ctx);
   rutasKyc(app, ctx);
   rutasSolicitudes(app, ctx);

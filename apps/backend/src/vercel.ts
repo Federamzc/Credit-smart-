@@ -9,6 +9,7 @@ import { construirApp } from "./app.ts";
 import { cargarEntorno } from "./config/entorno.ts";
 import { crearDb } from "./db/cliente.ts";
 import { crearBancoSocio } from "./integraciones/banco-socio/index.ts";
+import { ProveedorSmsSimulado } from "./modulos/autenticacion/sms.ts";
 import { ProveedorKycSimulado } from "./modulos/kyc/proveedor.ts";
 
 let appLista: Promise<FastifyInstance> | undefined;
@@ -22,6 +23,7 @@ function obtenerApp(): Promise<FastifyInstance> {
         db: crearDb(entorno.DATABASE_URL, entorno.DB_POOL_MAX),
         banco: crearBancoSocio(entorno),
         kyc: new ProveedorKycSimulado(),
+        sms: new ProveedorSmsSimulado(),
       });
       await app.ready();
       return app;

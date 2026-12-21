@@ -35,12 +35,16 @@ describe("cronograma", () => {
 });
 
 describe("entorno", () => {
-  const base = { DATABASE_URL: "postgres://u:p@localhost/db", PANEL_TOKEN: "x".repeat(32) };
+  const base = { DATABASE_URL: "postgres://u:p@localhost/db", PANEL_TOKEN: "x".repeat(32), OTP_SECRETO: "s".repeat(32) };
   it("bloquea el banco socio real", () => {
     expect(() => cargarEntorno({ ...base, BANCO_SOCIO_MODO: "real" })).toThrow();
   });
   it("bloquea scoring activo en producción", () => {
-    expect(() => cargarEntorno({ ...base, NODE_ENV: "production", SCORING_MODO: "activo" })).toThrow(/FEDE/);
+    expect(() => cargarEntorno({ ...base, NODE_ENV: "production", OTP_CODIGO_PRUEBA: "123456", SCORING_MODO: "activo" })).toThrow(/FEDE/);
+  });
+  it("exige OTP_CODIGO_PRUEBA con SMS simulado en producción", () => {
+    expect(() => cargarEntorno({ ...base, NODE_ENV: "production" })).toThrow(/OTP_CODIGO_PRUEBA/);
+    expect(cargarEntorno({ ...base, NODE_ENV: "production", OTP_CODIGO_PRUEBA: "123456" }).SMS_PROVEEDOR).toBe("simulado");
   });
   it("por defecto el scoring está en modo sombra", () => {
     expect(cargarEntorno(base).SCORING_MODO).toBe("sombra");

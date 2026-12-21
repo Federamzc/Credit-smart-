@@ -15,7 +15,7 @@ export function rutasCuentasYMandatos(app: FastifyInstance, ctx: Contexto) {
   // Cuenta para recibir el desembolso. En modo simulado se marca verificada de inmediato.
   // Pendiente (backend + banco socio): verificar titularidad de la cuenta contra la cédula.
   app.post("/v1/cuentas", async (req, reply) => {
-    const clienteId = idClienteDesdeSolicitud(req, ctx.entorno);
+    const clienteId = await idClienteDesdeSolicitud(req, ctx);
     const d = esquemaCuenta.parse(req.body);
     const r = await ctx.db.query<{ id: string }>(
       "INSERT INTO cuentas_cliente (cliente_id, iban, telefono_sinpe, verificada) VALUES ($1, $2, $3, $4) RETURNING id",
@@ -26,7 +26,7 @@ export function rutasCuentasYMandatos(app: FastifyInstance, ctx: Contexto) {
 
   // Autorización de débito directo sobre una cuenta del cliente.
   app.post<{ Body: { cuentaId: string } }>("/v1/mandatos", async (req, reply) => {
-    const clienteId = idClienteDesdeSolicitud(req, ctx.entorno);
+    const clienteId = await idClienteDesdeSolicitud(req, ctx);
     const { cuentaId } = z.object({ cuentaId: z.string().uuid() }).parse(req.body);
     const { rows } = await ctx.db.query(
       `SELECT cc.iban, c.identificacion FROM cuentas_cliente cc JOIN clientes c ON c.id = cc.cliente_id

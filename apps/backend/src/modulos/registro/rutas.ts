@@ -9,7 +9,7 @@ import {
 import type { FastifyInstance } from "fastify";
 import type pg from "pg";
 import { registrarAuditoria } from "../../compartido/auditoria.ts";
-import { idClienteDesdeSolicitud } from "../../compartido/autenticacion.ts";
+import { idClienteDesdeSolicitud, sesionDesdeSolicitud } from "../../compartido/autenticacion.ts";
 import { ErrorNegocio } from "../../compartido/errores.ts";
 import { enTransaccion } from "../../db/cliente.ts";
 import type { Contexto } from "../../contexto.ts";
@@ -29,8 +29,14 @@ export async function consentimientoVigente(
 
 export function rutasRegistro(app: FastifyInstance, ctx: Contexto) {
   // Alta del cliente + consentimientos iniciales en una sola transacción.
+  // Requiere una sesión de pre-registro (teléfono verificado con OTP) y el mismo teléfono.
   app.post("/v1/registro", async (req, reply) => {
+    const sesion = await sesionDesdeSolicitud(req, ctx);
+    if (sesion.clienteId) throw new ErrorNegocio("ya_registrado", "Este teléfono ya tiene una cuenta.", 409);
     const d = esquemaRegistro.parse(req.body);
+    if (d.telefono !== sesion.telefono) {
+      throw new ErrorNegocio("telefono_no_verificado", "El teléfono debe ser el mismo que verificaste.", 403);
+    }
     const id = await enTransaccion(ctx.db, async (tx) => {
       const r = await tx.query<{ id: string }>(
         `INSERT INTO clientes (tipo_identificacion, identificacion, nombre, apellidos, fecha_nacimiento, telefono, correo)
@@ -44,6 +50,7 @@ export function rutasRegistro(app: FastifyInstance, ctx: Contexto) {
           [clienteId, c.tipo, c.versionDocumento, c.otorgado, req.ip],
         );
       }
+      await tx.query("UPDATE sesiones SET cliente_id = $2 WHERE id = $1", [sesion.id, clienteId]);
       await registrarAuditoria(tx, { actorTipo: "cliente", actorId: clienteId, accion: "registro", entidad: "cliente", entidadId: clienteId });
       return clienteId;
     });
@@ -52,7 +59,7 @@ export function rutasRegistro(app: FastifyInstance, ctx: Contexto) {
 
   // Otorgar o revocar un consentimiento (cada cambio es una fila nueva).
   app.post("/v1/consentimientos", async (req, reply) => {
-    const clienteId = idClienteDesdeSolicitud(req, ctx.entorno);
+    const clienteId = await idClienteDesdeSolicitud(req, ctx);
     const c = esquemaConsentimiento.parse(req.body);
     await ctx.db.query(
       `INSERT INTO consentimientos (cliente_id, tipo, version_documento, otorgado, ip_origen) VALUES ($1, $2, $3, $4, $5)`,
@@ -67,7 +74,7 @@ export function rutasRegistro(app: FastifyInstance, ctx: Contexto) {
 
   // Tipo de teléfono — solo con consentimiento 'datos_dispositivo' vigente.
   app.post("/v1/dispositivo", async (req, reply) => {
-    const clienteId = idClienteDesdeSolicitud(req, ctx.entorno);
+    const clienteId = await idClienteDesdeSolicitud(req, ctx);
     const d = esquemaDatosDispositivo.parse(req.body);
     const consentimientoId = await consentimientoVigente(ctx.db, clienteId, "datos_dispositivo");
     if (!consentimientoId) throw new ErrorNegocio("sin_consentimiento", "No hay consentimiento para datos del dispositivo", 403);
@@ -81,7 +88,7 @@ export function rutasRegistro(app: FastifyInstance, ctx: Contexto) {
 
   // Ubicación aproximada — solo con consentimiento 'ubicacion_aproximada' vigente.
   app.post("/v1/ubicacion", async (req, reply) => {
-    const clienteId = idClienteDesdeSolicitud(req, ctx.entorno);
+    const clienteId = await idClienteDesdeSolicitud(req, ctx);
     const u = esquemaUbicacion.parse(req.body);
     const consentimientoId = await consentimientoVigente(ctx.db, clienteId, "ubicacion_aproximada");
     if (!consentimientoId) throw new ErrorNegocio("sin_consentimiento", "No hay consentimiento para ubicación", 403);

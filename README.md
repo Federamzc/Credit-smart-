@@ -9,6 +9,7 @@ App de crédito para Costa Rica. **Fase 1: validación.** Todo en español.
 
 | Etapa | Estado en este esqueleto |
 |---|---|
+| Inicio de sesión con código por SMS (OTP) | ✅ API + pantallas; SMS **simulado** |
 | Registro con consentimiento (tipo de teléfono, ubicación aproximada) | ✅ API + pantallas |
 | KYC | ✅ con proveedor **simulado** |
 | Solicitud de crédito | ✅ API + pantalla |
@@ -51,7 +52,7 @@ cd apps/movil && npm install && npm run inicio   # app móvil (Expo)
 Cada tarea va en su propia rama y PR. Nada se despliega sin aprobación de FEDE.
 
 ### Backend
-1. Autenticación de clientes con OTP por SMS y sesión de corta duración (reemplaza `x-cliente-id`).
+1. Proveedor de SMS real (con aprobación de FEDE) y límite de intentos por IP además de por teléfono.
 2. SSO y roles para el panel (`usuarios_internos`), con `actor_id` real en auditoría.
 3. Cobro: proceso programado de cuotas vencidas, reintentos, mora y registro de pagos SINPE Móvil entrantes (webhook simulado + conciliación).
 4. Endpoints de revocación y consulta de consentimientos; detener captura al revocar.
@@ -59,8 +60,8 @@ Cada tarea va en su propia rama y PR. Nada se despliega sin aprobación de FEDE.
 6. Definir con el banco socio la especificación real de `BancoSocio` (sin implementarla hasta aprobación).
 
 ### Móvil
-1. Navegación (react-navigation), sesión persistente y almacenamiento seguro del token.
-2. Flujo OTP, validación de formularios con `@credito/compartido` y mensajes de error claros.
+1. Navegación (react-navigation), retomar la sesión guardada al abrir la app y cerrar sesión.
+2. Validación de formularios con `@credito/compartido`, reenvío de código y mensajes de error claros.
 3. Pantalla de perfil para ver y revocar consentimientos.
 4. Integrar el SDK del proveedor KYC (documento + prueba de vida) cuando se elija.
 5. Pantallas de crédito activo, cronograma y pago; registro de cuenta IBAN y mandato de débito.
@@ -104,13 +105,15 @@ Pasos (los hace una persona con acceso a Vercel):
    **Root Directory = raíz del repo** (no `apps/backend`). Vercel toma `vercel.json`.
 4. **Variables de entorno** (Settings → Environment Variables, nunca en el código):
    `DATABASE_URL`, `PANEL_TOKEN` (≥16 caracteres, p. ej. `openssl rand -hex 32`),
-   `DB_POOL_MAX=2`, `SCORING_MODO=sombra`, `BANCO_SOCIO_MODO=simulado`, `KYC_PROVEEDOR=simulado`.
+   `DB_POOL_MAX=2`, `SCORING_MODO=sombra`, `BANCO_SOCIO_MODO=simulado`, `KYC_PROVEEDOR=simulado`,
+   `OTP_SECRETO` (≥32 caracteres), `SMS_PROVEEDOR=simulado` y `OTP_CODIGO_PRUEBA` (6 dígitos).
 5. Desplegar y probar `https://<proyecto>.vercel.app/salud` y `/panel` (usuario cualquiera, clave `PANEL_TOKEN`).
 
 Limitaciones actuales del despliegue:
 
-- Vercel ejecuta con `NODE_ENV=production`, así que las barreras de producción quedan activas:
-  los endpoints de clientes (`/v1/...`) responden **503** hasta que exista la autenticación
-  con OTP, y el scoring no puede pasar a modo activo. Funcionan `/salud` y el panel.
+- Vercel ejecuta con `NODE_ENV=production`: el scoring no puede pasar a modo activo y, mientras
+  el SMS sea simulado, **solo pueden iniciar sesión teléfonos de prueba (8000-XXXX)** con el
+  código `OTP_CODIGO_PRUEBA`. Cualquier otro número se rechaza, lo que evita datos reales.
+- Para probar la app contra Vercel: poner la URL en `apps/movil/app.json` → `extra.apiUrl`.
 - Banco socio y KYC siguen **simulados**; solo datos sintéticos.
 - Cada PR genera un *Preview Deployment*; `main` genera el de producción.

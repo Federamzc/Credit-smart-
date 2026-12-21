@@ -7,7 +7,7 @@ import { Boton, Parrafo, Titulo } from "./comunes";
  * Pendiente (móvil): captura de documento y prueba de vida con el SDK del proveedor KYC elegido.
  * Por ahora dispara la verificación simulada del backend.
  */
-export function PantallaKyc({ clienteId, alTerminar }: { clienteId: string; alTerminar: () => void }) {
+export function PantallaKyc({ alTerminar }: { alTerminar: () => void }) {
   const [estado, setEstado] = useState<string | null>(null);
   return (
     <View>
@@ -17,7 +17,7 @@ export function PantallaKyc({ clienteId, alTerminar }: { clienteId: string; alTe
       {!estado ? (
         <Boton
           texto="Verificar"
-          alPresionar={async () => setEstado((await llamarApi<{ estado: string }>("/v1/kyc", { clienteId })).estado)}
+          alPresionar={async () => setEstado((await llamarApi<{ estado: string }>("/v1/kyc")).estado)}
         />
       ) : (
         <Boton texto="Continuar" alPresionar={alTerminar} />

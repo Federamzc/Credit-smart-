@@ -17,6 +17,8 @@ Fuente de verdad: `apps/backend/src/db/migraciones/001_inicial.sql`.
 | `desembolsos` | Transferencias SINPE | `clave_idempotencia` única |
 | `mandatos_debito` | Autorizaciones de débito directo | |
 | `cobros` | Débitos / pagos SINPE Móvil | `clave_idempotencia` única |
+| `codigos_otp` | Códigos de inicio de sesión | Solo HMAC; 5 min de vigencia, 5 intentos, 5 códigos por hora |
+| `sesiones` | Tokens de sesión | Solo HMAC; sin `cliente_id` = pre-registro |
 | `usuarios_internos` | Personal del panel | Roles: analista, cumplimiento, operaciones, admin |
 | `eventos_auditoria` | Bitácora solo de inserción | |
 
