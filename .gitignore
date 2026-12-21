@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+# Expo / React Native
+apps/movil/.expo/
+apps/movil/ios/
+apps/movil/android/
+# Nunca versionar exportaciones de datos
+*.csv
+*.xlsx
+!datos/sinteticos/**/*.csv

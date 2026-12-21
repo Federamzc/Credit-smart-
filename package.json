@@ -1,0 +1,17 @@
+{
+  "name": "credit-smart",
+  "private": true,
+  "description": "Credit Smart — app de crédito para Costa Rica — fase de validación",
+  "workspaces": [
+    "packages/compartido",
+    "apps/backend"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "datos:sinteticos": "npx tsx datos/sinteticos/generar.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
