@@ -9,6 +9,7 @@
 - [ ] Datos y riesgo
 - [ ] Cumplimiento
 - [ ] QA
+- [ ] Seguridad
 
 ## Cómo se probó
 
