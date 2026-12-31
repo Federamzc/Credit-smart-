@@ -57,3 +57,9 @@ npm test                    # pruebas
 - `packages/compartido` — tipos, esquemas y validaciones comunes (cédula, montos, etc.).
 - `docs/` — arquitectura, modelo de datos, cumplimiento.
 - `datos/sinteticos/` — generadores de datos ficticios.
+
+## Equipo de Ingeniería
+
+Los agentes viven en `.claude/agents/`: `producto`, `backend`, `movil`, `qa`, `seguridad`,
+`datos-riesgo` y `cumplimiento`. `/ingenieria <tarea>` los coordina de requisito a PR.
+Quien construye no aprueba su propio cambio.
